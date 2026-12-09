@@ -28,5 +28,22 @@ services:
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import:ro
 
+  api:
+    profiles: ["api"]
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://taskops:taskops@postgres:5432/taskops
+      OIDC_ISSUER: http://localhost:8080/realms/taskops
+      OIDC_DISCOVERY_URL: http://keycloak:8080/realms/taskops
+      OIDC_AUDIENCE: taskops-api
+      OIDC_CLIENT_ID: taskops-mobile
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+
 volumes:
   pgdata:

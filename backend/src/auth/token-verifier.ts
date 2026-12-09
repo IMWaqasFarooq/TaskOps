@@ -4,10 +4,10 @@ import { APP_ENV, type AppEnv } from '../config/env.js';
 
 export const JWKS_RESOLVER = Symbol('JWKS_RESOLVER');
 
-export async function discoverJwks(issuer: string): Promise<JWTVerifyGetKey> {
-  const response = await fetch(`${issuer}/.well-known/openid-configuration`);
+export async function discoverJwks(baseUrl: string): Promise<JWTVerifyGetKey> {
+  const response = await fetch(`${baseUrl}/.well-known/openid-configuration`);
   if (!response.ok) {
-    throw new Error(`OIDC discovery failed for ${issuer}: HTTP ${response.status}`);
+    throw new Error(`OIDC discovery failed for ${baseUrl}: HTTP ${response.status}`);
   }
   const { jwks_uri: jwksUri } = (await response.json()) as { jwks_uri: string };
   return createRemoteJWKSet(new URL(jwksUri));
@@ -20,7 +20,7 @@ export class TokenVerifier {
 
   constructor(
     @Inject(APP_ENV) private readonly env: AppEnv,
-    @Inject(JWKS_RESOLVER) private readonly resolveJwks: (issuer: string) => Promise<JWTVerifyGetKey>,
+    @Inject(JWKS_RESOLVER) private readonly resolveJwks: (baseUrl: string) => Promise<JWTVerifyGetKey>,
   ) {}
 
   async verify(token: string): Promise<JWTPayload> {
@@ -44,7 +44,7 @@ export class TokenVerifier {
   }
 
   private getKeys(): Promise<JWTVerifyGetKey> {
-    this.keys ??= this.resolveJwks(this.env.oidcIssuer);
+    this.keys ??= this.resolveJwks(this.env.oidcDiscoveryUrl);
     return this.keys;
   }
 }

@@ -2,6 +2,7 @@ export interface AppEnv {
   port: number;
   databaseUrl: string;
   oidcIssuer: string;
+  oidcDiscoveryUrl: string;
   oidcAudience: string;
   oidcClientId: string;
 }
@@ -16,6 +17,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     port: Number(source.PORT ?? 3000),
     databaseUrl: source.DATABASE_URL!,
     oidcIssuer: source.OIDC_ISSUER!.replace(/\/$/, ''),
+    oidcDiscoveryUrl: (source.OIDC_DISCOVERY_URL ?? source.OIDC_ISSUER!).replace(/\/$/, ''),
     oidcAudience: source.OIDC_AUDIENCE!,
     oidcClientId: source.OIDC_CLIENT_ID ?? 'taskops-mobile',
   };

@@ -7,6 +7,7 @@ const env: AppEnv = {
   port: 3000,
   databaseUrl: 'postgresql://unused',
   oidcIssuer: 'https://idp.example.com/realms/taskops',
+  oidcDiscoveryUrl: 'https://idp.example.com/realms/taskops',
   oidcAudience: 'taskops-api',
   oidcClientId: 'taskops-mobile',
 };

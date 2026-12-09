@@ -1,5 +1,7 @@
 # TaskOps
 
+[![CI](https://github.com/IMWaqasFarooq/TaskOps/actions/workflows/ci.yml/badge.svg)](https://github.com/IMWaqasFarooq/TaskOps/actions/workflows/ci.yml)
+
 Full-stack enterprise task platform: a **Node.js (NestJS + TypeScript)** API and a **Flutter** mobile app, secured with **OIDC single sign-on** (Keycloak locally, Microsoft Entra ID in production) and role- plus attribute-based access control.
 
 ## Architecture
@@ -68,6 +70,12 @@ npx prisma migrate dev
 npm run start:dev                         # http://localhost:3000
 ```
 
+Or run the API in a container too:
+
+```bash
+docker compose --profile api up -d --build   # Postgres + Keycloak + API, migrations run on start
+```
+
 - API docs: http://localhost:3000/docs. Click **Authorize** to sign in through Keycloak (Authorization Code + PKCE).
 - Keycloak admin: http://localhost:8080 (admin / admin)
 
@@ -128,7 +136,7 @@ The token verifier is tested with real RS256 signatures from a locally generated
 
 - [x] NestJS API: OIDC token verification, JIT provisioning, RBAC + ABAC, cursor pagination, OpenAPI
 - [x] Flutter app: PKCE login, secure token storage, silent refresh, BLoC, offline cache
+- [x] Docker image and GitHub Actions CI (type-check, tests, migrations against Postgres, Flutter analyze/test, image build)
 - [ ] Redis caching and rate limiting
 - [ ] Signed, idempotent webhooks
 - [ ] LLM assistant with tool calling over the task API
-- [ ] Docker image and GitHub Actions CI

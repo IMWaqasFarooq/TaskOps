@@ -4,7 +4,7 @@ import { InvalidTaskError, TaskAccessDeniedError, TaskNotFoundError } from '../d
 import { CreateTaskUseCase } from './create-task.use-case.js';
 import { DeleteTaskUseCase } from './delete-task.use-case.js';
 import { GetTaskUseCase } from './get-task.use-case.js';
-import { InMemoryMemberDirectory, InMemoryTaskRepository } from './in-memory-task.repository.js';
+import { InMemoryMemberDirectory, InMemoryTaskRepository } from '../testing/in-memory-task.repository.js';
 import { ListTasksUseCase } from './list-tasks.use-case.js';
 import { UpdateTaskUseCase } from './update-task.use-case.js';
 

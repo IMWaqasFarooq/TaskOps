@@ -58,10 +58,33 @@ curl -s http://localhost:8080/realms/taskops/protocol/openid-connect/token \
   -d grant_type=password -d client_id=taskops-mobile -d username=bob -d password=password -d scope=openid
 ```
 
+## Mobile app
+
+```bash
+cd mobile
+flutter pub get
+flutter run                               # iOS simulator: localhost works as-is
+```
+
+For an Android emulator, forward the ports first so the app reaches Keycloak and the API on `localhost` (tokens must keep the `localhost` issuer):
+
+```bash
+adb reverse tcp:8080 tcp:8080 && adb reverse tcp:3000 tcp:3000
+```
+
+Point it at another environment with `--dart-define=API_BASE_URL=... --dart-define=OIDC_ISSUER=...`.
+
+- **Login:** Authorization Code + PKCE through the system browser (`flutter_appauth`); the app never handles passwords.
+- **Tokens:** stored in secure storage (iOS Keychain, Android Keystore); refreshed shortly before expiry. Parallel requests share a single refresh, because the IdP rotates refresh tokens and rejects reuse.
+- **401 handling:** a Dio interceptor refreshes and retries once; if the refresh token is rejected the user is sent back to sign-in. A network failure during refresh keeps the session.
+- **Offline:** the last task list and profile are cached in Hive; when the API is unreachable the app shows cached data read-only.
+- **State:** BLoC (Cubits) with optimistic status updates that roll back if the API refuses the change.
+
 ## Tests
 
 ```bash
-cd backend && npm test
+(cd backend && npm test)    # 31 tests
+(cd mobile && flutter test)  # 23 tests
 ```
 
 The token verifier is tested with real RS256 signatures from a locally generated key pair, including tokens with the wrong audience, the wrong issuer, an expired `exp`, a foreign signing key, and `alg: none`.
@@ -75,7 +98,7 @@ The token verifier is tested with real RS256 signatures from a locally generated
 ## Roadmap
 
 - [x] NestJS API: OIDC token verification, JIT provisioning, RBAC + ABAC, cursor pagination, OpenAPI
-- [ ] Flutter app: PKCE login, secure token storage, silent refresh, BLoC, offline cache
+- [x] Flutter app: PKCE login, secure token storage, silent refresh, BLoC, offline cache
 - [ ] Redis caching and rate limiting
 - [ ] Signed, idempotent webhooks
 - [ ] LLM assistant with tool calling over the task API

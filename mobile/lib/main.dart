@@ -6,6 +6,9 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'app.dart';
 import 'core/config/app_config.dart';
 import 'core/network/auth_interceptor.dart';
+import 'features/assistant/data/datasources/assistant_remote_data_source.dart';
+import 'features/assistant/data/repositories/assistant_repository_impl.dart';
+import 'features/assistant/domain/usecases/ask_assistant.dart';
 import 'features/auth/data/datasources/token_store.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/domain/usecases/login.dart';
@@ -47,6 +50,8 @@ Future<void> main() async {
     local: TasksLocalDataSource(cache),
   );
 
+  final assistant = AssistantRepositoryImpl(AssistantRemoteDataSource(dio));
+
   await authCubit.restore();
 
   runApp(
@@ -58,6 +63,7 @@ Future<void> main() async {
         RepositoryProvider.value(value: CreateTask(tasks)),
         RepositoryProvider.value(value: GetAssignees(tasks)),
         RepositoryProvider.value(value: ClearTaskCache(tasks)),
+        RepositoryProvider.value(value: AskAssistant(assistant)),
       ],
       child: BlocProvider.value(value: authCubit, child: const TaskOpsApp()),
     ),

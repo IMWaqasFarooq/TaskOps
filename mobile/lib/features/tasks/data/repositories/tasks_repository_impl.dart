@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 
-import '../../../../core/error/failure.dart';
 import '../../../../core/error/result.dart';
+import '../../../../core/network/dio_failure.dart';
 import '../../domain/entities/profile.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/repositories/tasks_repository.dart';
@@ -24,7 +24,7 @@ class TasksRepositoryImpl implements TasksRepository {
     } on DioException catch (e) {
       final cached = _local.profile();
       if (cached != null && e.response == null) return Ok(ProfileModel.fromJson(cached));
-      return Err(_failureFrom(e));
+      return Err(failureFromDio(e));
     }
   }
 
@@ -36,7 +36,7 @@ class TasksRepositoryImpl implements TasksRepository {
       return Ok(TaskList(tasks: items.map(TaskModel.fromJson).toList(), isStale: false));
     } on DioException catch (e) {
       final cached = _local.tasks();
-      if (cached == null || e.response != null) return Err(_failureFrom(e));
+      if (cached == null || e.response != null) return Err(failureFromDio(e));
       return Ok(TaskList(tasks: cached.map(TaskModel.fromJson).toList(), isStale: true));
     }
   }
@@ -59,18 +59,7 @@ class TasksRepositoryImpl implements TasksRepository {
     try {
       return Ok(await request());
     } on DioException catch (e) {
-      return Err(_failureFrom(e));
+      return Err(failureFromDio(e));
     }
-  }
-
-  Failure _failureFrom(DioException e) {
-    final response = e.response;
-    if (response == null) return const NetworkFailure();
-    final body = response.data;
-    final message = body is Map ? body['message'] : null;
-    return ServerFailure(
-      message is List ? message.join('\n') : '${message ?? 'Request failed'}',
-      statusCode: response.statusCode,
-    );
   }
 }

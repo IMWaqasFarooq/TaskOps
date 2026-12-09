@@ -42,6 +42,7 @@ mobile/lib/
 ├── core/             config, Failure + Result types, Dio auth interceptor
 └── features/
     ├── auth/         domain (repository contract, use cases) · data (AppAuth, secure storage) · presentation (cubit, login page)
+    ├── assistant/    domain (chat message, contract, use case) · data (remote data source) · presentation (cubit, chat page, bubbles)
     └── tasks/        domain (entities, contract, use cases) · data (remote + Hive data sources, models) · presentation (cubit, pages, widgets)
 ```
 
@@ -116,6 +117,7 @@ Point it at another environment with `--dart-define=API_BASE_URL=... --dart-defi
 - **401 handling:** a Dio interceptor refreshes and retries once; if the refresh token is rejected the user is sent back to sign-in. A network failure during refresh keeps the session.
 - **Offline:** the last task list and profile are cached in Hive; when the API is unreachable the app shows cached data read-only.
 - **State:** BLoC (Cubits) with optimistic status updates that roll back if the API refuses the change.
+- **Assistant:** a chat screen (sparkle icon on the task list) that talks to `POST /assistant`. Failed messages can be retried, and the task list reloads when you leave the chat, so changes the assistant made show up.
 
 ## AI assistant and MCP server
 
@@ -138,7 +140,7 @@ Task titles and descriptions are user-written, so the system prompt tells the mo
 
 ```bash
 (cd backend && npm test)    # 51 tests
-(cd mobile && flutter test)  # 32 tests
+(cd mobile && flutter test)  # 41 tests
 ```
 
 The token verifier is tested with real RS256 signatures from a locally generated key pair, including tokens with the wrong audience, the wrong issuer, an expired `exp`, a foreign signing key, and `alg: none`.
@@ -155,6 +157,6 @@ The token verifier is tested with real RS256 signatures from a locally generated
 - [x] Flutter app: PKCE login, secure token storage, silent refresh, BLoC, offline cache
 - [x] Docker image and GitHub Actions CI (type-check, tests, migrations against Postgres, Flutter analyze/test, image build)
 - [x] AI assistant with tool calling (local Ollama or Claude), and an MCP server exposing the same tools
-- [ ] Assistant chat screen in the Flutter app
+- [x] Assistant chat screen in the Flutter app
 - [ ] Redis caching and rate limiting
 - [ ] Signed, idempotent webhooks

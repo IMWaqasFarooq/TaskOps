@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../assistant/presentation/pages/assistant_page.dart';
 import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../../domain/entities/task.dart';
 import '../../domain/usecases/clear_task_cache.dart';
@@ -23,6 +24,11 @@ class TasksPage extends StatelessWidget {
           appBar: AppBar(
             title: Text(profile == null ? 'Tasks' : 'Hi, ${profile.name.split(' ').first}'),
             actions: [
+              IconButton(
+                tooltip: 'Assistant',
+                icon: const Icon(Icons.auto_awesome),
+                onPressed: state.offline ? null : () => _openAssistant(context),
+              ),
               IconButton(
                 tooltip: 'Sign out',
                 icon: const Icon(Icons.logout),
@@ -50,6 +56,12 @@ class TasksPage extends StatelessWidget {
         );
       },
     );
+  }
+
+  Future<void> _openAssistant(BuildContext context) async {
+    final cubit = context.read<TasksCubit>();
+    await Navigator.of(context).push(AssistantPage.route());
+    await cubit.load();
   }
 
   Widget _body(BuildContext context, TasksState state) {

@@ -79,7 +79,7 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [{ "type": "password", "value": "password", "temporary": false }],
-      "realmRoles": ["admin"],
+      "realmRoles": ["admin", "default-roles-taskops"],
       "groups": ["/engineering"]
     },
     {
@@ -90,7 +90,7 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [{ "type": "password", "value": "password", "temporary": false }],
-      "realmRoles": ["manager"],
+      "realmRoles": ["manager", "default-roles-taskops"],
       "groups": ["/engineering"]
     },
     {
@@ -101,7 +101,7 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [{ "type": "password", "value": "password", "temporary": false }],
-      "realmRoles": ["member"],
+      "realmRoles": ["member", "default-roles-taskops"],
       "groups": ["/engineering"]
     },
     {
@@ -112,7 +112,7 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [{ "type": "password", "value": "password", "temporary": false }],
-      "realmRoles": ["member"],
+      "realmRoles": ["member", "default-roles-taskops"],
       "groups": ["/operations"]
     }
   ]

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_appauth/flutter_appauth.dart';
 
@@ -39,7 +40,8 @@ class AuthRepositoryImpl implements AuthRepository, AccessTokenProvider {
       return const Ok(null);
     } on FlutterAppAuthUserCancelledException {
       return const Err(CancelledFailure());
-    } on PlatformException {
+    } on PlatformException catch (e) {
+      debugPrint('Sign-in failed: ${e.code} ${e.message}');
       return const Err(NetworkFailure('Sign-in failed. Check your connection and try again.'));
     } on SessionExpiredException {
       return const Err(ServerFailure('Sign-in failed. Please try again.'));

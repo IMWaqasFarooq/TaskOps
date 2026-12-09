@@ -139,11 +139,15 @@ Task titles and descriptions are user-written, so the system prompt tells the mo
 ## Tests
 
 ```bash
-(cd backend && npm test)    # 51 tests
+(cd backend && npm test)    # 56 tests
 (cd mobile && flutter test)  # 41 tests
 ```
 
 The token verifier is tested with real RS256 signatures from a locally generated key pair, including tokens with the wrong audience, the wrong issuer, an expired `exp`, a foreign signing key, and `alg: none`.
+
+## Security
+
+Rate limits per user, Helmet headers with a strict CSP, a closed-by-default CORS policy, request size limits, dependency auditing in CI and least-privilege AI tools. See [SECURITY.md](SECURITY.md) for how each OWASP API, Mobile and LLM Top 10 risk is handled, and the known gaps.
 
 ## Using Microsoft Entra ID instead of Keycloak
 
@@ -158,5 +162,6 @@ The token verifier is tested with real RS256 signatures from a locally generated
 - [x] Docker image and GitHub Actions CI (type-check, tests, migrations against Postgres, Flutter analyze/test, image build)
 - [x] AI assistant with tool calling (local Ollama or Claude), and an MCP server exposing the same tools
 - [x] Assistant chat screen in the Flutter app
-- [ ] Redis caching and rate limiting
+- [x] Security hardening mapped to OWASP (rate limiting, headers, CORS, audit in CI)
+- [ ] Redis caching and shared rate-limit store
 - [ ] Signed, idempotent webhooks

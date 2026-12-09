@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import * as z from 'zod/v4';
 import type { AppEnv } from '../../config/env.js';
 import { AssistantUnavailableError, type AssistantTool } from '../domain/assistant.js';
@@ -61,7 +62,7 @@ describe('OllamaAssistantModel', () => {
 
   it('reports Ollama being down as unavailable', async () => {
     fetchMock.mockRejectedValue(new TypeError('fetch failed'));
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
 
     await expect(model.reply([{ role: 'user', content: 'Hi' }], tools)).rejects.toBeInstanceOf(
       AssistantUnavailableError,

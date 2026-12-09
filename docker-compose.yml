@@ -41,6 +41,7 @@ services:
       ASSISTANT_MODEL: ${ASSISTANT_MODEL:-}
       OLLAMA_URL: http://host.docker.internal:11434
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      API_DOCS: "true"
     ports:
       - "3000:3000"
     depends_on:

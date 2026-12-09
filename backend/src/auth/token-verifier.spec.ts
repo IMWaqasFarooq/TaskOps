@@ -13,6 +13,9 @@ const env: AppEnv = {
   assistantProvider: 'claude',
   assistantModel: 'claude-opus-5-5',
   ollamaUrl: 'http://localhost:11434',
+  corsOrigins: [],
+  apiDocs: false,
+  trustProxy: 0,
 };
 
 describe('TokenVerifier', () => {

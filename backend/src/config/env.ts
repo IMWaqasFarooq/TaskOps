@@ -10,6 +10,9 @@ export interface AppEnv {
   assistantProvider: AssistantProvider;
   assistantModel: string;
   ollamaUrl: string;
+  corsOrigins: string[];
+  apiDocs: boolean;
+  trustProxy: number;
 }
 
 const DEFAULT_MODELS: Record<AssistantProvider, string> = {
@@ -37,6 +40,12 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     assistantProvider,
     assistantModel: source.ASSISTANT_MODEL || DEFAULT_MODELS[assistantProvider],
     ollamaUrl: (source.OLLAMA_URL ?? 'http://localhost:11434').replace(/\/$/, ''),
+    corsOrigins: (source.CORS_ORIGINS ?? '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    apiDocs: (source.API_DOCS ?? (source.NODE_ENV === 'production' ? 'false' : 'true')) === 'true',
+    trustProxy: Number(source.TRUST_PROXY ?? 0),
   };
 }
 

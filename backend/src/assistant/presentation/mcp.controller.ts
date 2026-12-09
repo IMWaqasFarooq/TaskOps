@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { Controller, Delete, Get, HttpCode, MethodNotAllowedException, Post, Req, Res } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import type { AuthUser } from '../../auth/auth-user.js';
 import { CurrentUser } from '../../auth/decorators.js';
@@ -9,6 +10,7 @@ import { TaskToolbox } from '../application/task-toolbox.js';
 
 @ApiExcludeController()
 @Controller('mcp')
+@Throttle({ default: { limit: 60, ttl: 60_000 } })
 export class McpController {
   constructor(private readonly toolbox: TaskToolbox) {}
 

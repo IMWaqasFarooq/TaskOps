@@ -1,21 +1,29 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { existsSync } from 'node:fs';
 import { AppModule } from './app.module.js';
-import { loadEnv } from './config/env.js';
+import { loadEnv, type AppEnv } from './config/env.js';
+import { applyHttpSecurity } from './security/http-security.js';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
 async function bootstrap() {
   const env = loadEnv();
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  applyHttpSecurity(app, env);
   app.enableShutdownHooks();
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );
 
+  if (env.apiDocs) setupDocs(app, env);
+  await app.listen(env.port);
+}
+
+function setupDocs(app: NestExpressApplication, env: AppEnv) {
   const oidc = `${env.oidcIssuer}/protocol/openid-connect`;
   const config = new DocumentBuilder()
     .setTitle('TaskOps API')
@@ -39,7 +47,6 @@ async function bootstrap() {
       initOAuth: { clientId: env.oidcClientId, usePkceWithAuthorizationCodeGrant: true },
     },
   });
-
-  await app.listen(env.port);
 }
+
 await bootstrap();

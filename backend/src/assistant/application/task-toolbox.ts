@@ -5,19 +5,13 @@ import { CreateTaskUseCase } from '../../tasks/application/create-task.use-case.
 import { GetTaskUseCase } from '../../tasks/application/get-task.use-case.js';
 import { ListTasksUseCase } from '../../tasks/application/list-tasks.use-case.js';
 import { UpdateTaskUseCase } from '../../tasks/application/update-task.use-case.js';
-import {
-  TaskPriority,
-  TaskStatus,
-  type Task,
-} from '../../tasks/domain/task.js';
+import { TaskPriority, TaskStatus, type Task } from '../../tasks/domain/task.js';
 import { TaskError } from '../../tasks/domain/task.errors.js';
 import type { AssistantTool } from '../domain/assistant.js';
 
 const taskId = z.uuid().describe('Task id');
 const dueDate = z.iso.datetime({ offset: true }).describe('ISO 8601 date-time');
-const assigneeId = z
-  .uuid()
-  .describe('User id of the assignee, must be in the task department');
+const assigneeId = z.uuid().describe('User id of the assignee, must be in the task department');
 
 const listInput = z.object({
   status: z.enum(TaskStatus).optional(),
@@ -69,11 +63,8 @@ export class TaskToolbox {
           return page.items.map(summary);
         },
       ),
-      this.define(
-        'get_task',
-        'Get one task with its full description.',
-        getInput,
-        ({ id }) => this.getTask.execute(actor, id),
+      this.define('get_task', 'Get one task with its full description.', getInput, ({ id }) =>
+        this.getTask.execute(actor, id),
       ),
       this.define(
         'create_task',
@@ -110,16 +101,12 @@ export class TaskToolbox {
       inputSchema,
       execute: async (input) => {
         const parsed = inputSchema.safeParse(input);
-        if (!parsed.success)
-          throw new Error(`Invalid input: ${z.prettifyError(parsed.error)}`);
+        if (!parsed.success) throw new Error(`Invalid input: ${z.prettifyError(parsed.error)}`);
         try {
           return JSON.stringify(await run(parsed.data));
         } catch (error) {
           if (error instanceof TaskError) throw error;
-          this.logger.error(
-            `Tool ${name} failed`,
-            error instanceof Error ? error.stack : error,
-          );
+          this.logger.error(`Tool ${name} failed`, error instanceof Error ? error.stack : error);
           throw new Error('The tool failed unexpectedly');
         }
       },

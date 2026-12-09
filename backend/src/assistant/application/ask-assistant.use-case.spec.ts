@@ -1,10 +1,5 @@
 import { Role, type Actor } from '../../shared/actor.js';
-import {
-  AssistantModel,
-  InvalidConversationError,
-  type AssistantTool,
-  type ChatTurn,
-} from '../domain/assistant.js';
+import { AssistantModel, InvalidConversationError, type AssistantTool, type ChatTurn } from '../domain/assistant.js';
 import { AskAssistantUseCase } from './ask-assistant.use-case.js';
 import type { TaskToolbox } from './task-toolbox.js';
 
@@ -37,9 +32,7 @@ describe('AskAssistantUseCase', () => {
   it("passes the conversation and the actor's tools to the model", async () => {
     const turns: ChatTurn[] = [{ role: 'user', content: 'What is open?' }];
 
-    await expect(useCase.execute(bob, turns)).resolves.toBe(
-      'You have 2 open tasks.',
-    );
+    await expect(useCase.execute(bob, turns)).resolves.toBe('You have 2 open tasks.');
     expect(toolbox.forActor).toHaveBeenCalledWith(bob);
     expect(model.calls[0]).toEqual({ turns, tools });
   });

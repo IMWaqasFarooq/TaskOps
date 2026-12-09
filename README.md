@@ -33,7 +33,7 @@ backend/src/tasks/
 └── tasks.module.ts   binds ports to adapters
 ```
 
-`assistant` follows the same layout: the Claude client is an adapter behind an `AssistantModel` port. `auth` (token verification) and `users` (profile sync) are infrastructure concerns and stay as plain modules. Use cases are tested against an in-memory repository, without a database or mocks.
+`assistant` follows the same layout: the model provider (Ollama or Claude) is an adapter behind an `AssistantModel` port. `auth` (token verification) and `users` (profile sync) are infrastructure concerns and stay as plain modules. Use cases are tested against an in-memory repository, without a database or mocks.
 
 **Mobile (feature-first Clean Architecture):**
 
@@ -121,7 +121,11 @@ Point it at another environment with `--dart-define=API_BASE_URL=... --dart-defi
 
 Both run the **same four tools** (`list_tasks`, `get_task`, `create_task`, `update_task`), and each tool calls the task use cases as the signed-in user. A model can never see or change more than the user could through the REST API. Tool inputs are validated with zod before anything runs.
 
-- **`POST /assistant`** sends the conversation to Claude with the tools attached and runs the tool loop server-side (Anthropic TypeScript SDK tool runner), returning the final reply. Set `ANTHROPIC_API_KEY` in `backend/.env`; without it the endpoint returns 503.
+- **`POST /assistant`** sends the conversation to the configured model with the tools attached, runs the tool loop server-side and returns the final reply. The provider is picked by `ASSISTANT_PROVIDER`:
+  - `ollama` (default, free): a local open model, `qwen2.5:7b` unless `ASSISTANT_MODEL` says otherwise. Run `brew install ollama && ollama pull qwen2.5:7b`.
+  - `claude`: the Anthropic API through the TypeScript SDK's tool runner. Set `ANTHROPIC_API_KEY`.
+
+  If the provider is unreachable or misconfigured, the endpoint returns 503.
 - **`POST /mcp`** is a stateless Streamable HTTP MCP server behind the same bearer-token guard, so any MCP client can use the tools as the token's user:
 
 ```bash
@@ -133,7 +137,7 @@ Task titles and descriptions are user-written, so the system prompt tells the mo
 ## Tests
 
 ```bash
-(cd backend && npm test)    # 48 tests
+(cd backend && npm test)    # 51 tests
 (cd mobile && flutter test)  # 32 tests
 ```
 
@@ -150,7 +154,7 @@ The token verifier is tested with real RS256 signatures from a locally generated
 - [x] NestJS API: OIDC token verification, JIT provisioning, RBAC + ABAC, cursor pagination, OpenAPI
 - [x] Flutter app: PKCE login, secure token storage, silent refresh, BLoC, offline cache
 - [x] Docker image and GitHub Actions CI (type-check, tests, migrations against Postgres, Flutter analyze/test, image build)
-- [x] Claude assistant with tool calling, and an MCP server exposing the same tools
+- [x] AI assistant with tool calling (local Ollama or Claude), and an MCP server exposing the same tools
 - [ ] Assistant chat screen in the Flutter app
 - [ ] Redis caching and rate limiting
 - [ ] Signed, idempotent webhooks

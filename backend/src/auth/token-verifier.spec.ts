@@ -10,7 +10,9 @@ const env: AppEnv = {
   oidcDiscoveryUrl: 'https://idp.example.com/realms/taskops',
   oidcAudience: 'taskops-api',
   oidcClientId: 'taskops-mobile',
+  assistantProvider: 'claude',
   assistantModel: 'claude-opus-5-5',
+  ollamaUrl: 'http://localhost:11434',
 };
 
 describe('TokenVerifier', () => {

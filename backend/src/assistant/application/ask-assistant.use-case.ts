@@ -1,10 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Actor } from '../../shared/actor.js';
-import {
-  AssistantModel,
-  InvalidConversationError,
-  type ChatTurn,
-} from '../domain/assistant.js';
+import { AssistantModel, InvalidConversationError, type ChatTurn } from '../domain/assistant.js';
 import { TaskToolbox } from './task-toolbox.js';
 
 @Injectable()
@@ -16,9 +12,7 @@ export class AskAssistantUseCase {
 
   execute(actor: Actor, turns: ChatTurn[]): Promise<string> {
     if (turns.at(-1)?.role !== 'user') {
-      throw new InvalidConversationError(
-        'The last message must come from the user',
-      );
+      throw new InvalidConversationError('The last message must come from the user');
     }
     return this.model.reply(turns, this.toolbox.forActor(actor));
   }

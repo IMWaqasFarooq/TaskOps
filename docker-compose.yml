@@ -37,6 +37,9 @@ services:
       OIDC_DISCOVERY_URL: http://keycloak:8080/realms/taskops
       OIDC_AUDIENCE: taskops-api
       OIDC_CLIENT_ID: taskops-mobile
+      ASSISTANT_PROVIDER: ${ASSISTANT_PROVIDER:-ollama}
+      ASSISTANT_MODEL: ${ASSISTANT_MODEL:-}
+      OLLAMA_URL: http://host.docker.internal:11434
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "3000:3000"

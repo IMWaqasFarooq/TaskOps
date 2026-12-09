@@ -1,10 +1,4 @@
-import {
-  Body,
-  Controller,
-  HttpCode,
-  Post,
-  UseInterceptors,
-} from '@nestjs/common';
+import { Body, Controller, HttpCode, Post, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { AuthUser } from '../../auth/auth-user.js';
 import { CurrentUser } from '../../auth/decorators.js';
@@ -22,10 +16,7 @@ export class AssistantController {
   @Post()
   @HttpCode(200)
   @ApiOkResponse({ type: AssistantReplyDto })
-  async reply(
-    @CurrentUser() user: AuthUser,
-    @Body() body: AskAssistantDto,
-  ): Promise<AssistantReplyDto> {
+  async reply(@CurrentUser() user: AuthUser, @Body() body: AskAssistantDto): Promise<AssistantReplyDto> {
     return { reply: await this.ask.execute(user, body.messages) };
   }
 }

@@ -1,0 +1,119 @@
+{
+  "realm": "taskops",
+  "enabled": true,
+  "sslRequired": "external",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "roles": {
+    "realm": [
+      { "name": "admin", "description": "Full access across departments" },
+      { "name": "manager", "description": "Manages tasks in their own department" },
+      { "name": "member", "description": "Works on tasks assigned to them" }
+    ]
+  },
+  "groups": [
+    { "name": "engineering", "path": "/engineering" },
+    { "name": "operations", "path": "/operations" }
+  ],
+  "clients": [
+    {
+      "clientId": "taskops-api",
+      "name": "TaskOps API (audience only)",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "secret": "dev-only-not-used"
+    },
+    {
+      "clientId": "taskops-mobile",
+      "name": "TaskOps Flutter app and Swagger UI",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": [
+        "com.taskops.app:/oauthredirect",
+        "http://localhost:3000/docs/oauth2-redirect.html"
+      ],
+      "webOrigins": ["http://localhost:3000"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "com.taskops.app:/logout"
+      },
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "taskops-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "config": {
+            "claim.name": "groups",
+            "full.path": "false",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@taskops.dev",
+      "firstName": "Alice",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "realmRoles": ["admin"],
+      "groups": ["/engineering"]
+    },
+    {
+      "username": "bob",
+      "email": "bob@taskops.dev",
+      "firstName": "Bob",
+      "lastName": "Manager",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "realmRoles": ["manager"],
+      "groups": ["/engineering"]
+    },
+    {
+      "username": "carol",
+      "email": "carol@taskops.dev",
+      "firstName": "Carol",
+      "lastName": "Member",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "realmRoles": ["member"],
+      "groups": ["/engineering"]
+    },
+    {
+      "username": "dave",
+      "email": "dave@taskops.dev",
+      "firstName": "Dave",
+      "lastName": "Member",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "password", "temporary": false }],
+      "realmRoles": ["member"],
+      "groups": ["/operations"]
+    }
+  ]
+}

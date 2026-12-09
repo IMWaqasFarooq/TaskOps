@@ -1,10 +1,7 @@
 import type { JWTPayload } from 'jose';
+import { Role, type Actor } from '../shared/actor.js';
 
-export enum Role {
-  Admin = 'admin',
-  Manager = 'manager',
-  Member = 'member',
-}
+export { Role };
 
 export interface TokenIdentity {
   subject: string;
@@ -14,7 +11,7 @@ export interface TokenIdentity {
   department: string | null;
 }
 
-export interface AuthUser extends TokenIdentity {
+export interface AuthUser extends TokenIdentity, Actor {
   id: string;
 }
 

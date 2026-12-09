@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional, OmitType, PartialType } from '@nestjs/swagger';
-import { TaskPriority, TaskStatus } from '@prisma/client';
+import { TaskPriority, TaskStatus } from '../domain/task.js';
 import { Type } from 'class-transformer';
 import {
   IsDateString,
@@ -27,7 +27,7 @@ export class CreateTaskDto {
   @MaxLength(5000)
   description?: string;
 
-  @ApiPropertyOptional({ enum: TaskPriority, default: TaskPriority.MEDIUM })
+  @ApiPropertyOptional({ enum: TaskPriority, default: TaskPriority.Medium })
   @IsOptional()
   @IsEnum(TaskPriority)
   priority?: TaskPriority;
@@ -48,7 +48,6 @@ export class CreateTaskDto {
   assigneeId?: string;
 }
 
-// department can't change, otherwise a manager could move tasks out of their scope
 export class UpdateTaskDto extends PartialType(OmitType(CreateTaskDto, ['department'] as const)) {
   @ApiPropertyOptional({ enum: TaskStatus })
   @IsOptional()

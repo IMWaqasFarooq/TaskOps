@@ -16,6 +16,35 @@ NestJS API ── verifies signature, issuer, audience, expiry ── RBAC/ABAC 
 - **Just-in-time provisioning:** the first authenticated request upserts the user; profile, roles and department come from token claims on every request, so the IdP stays the source of truth.
 - **Provider-agnostic claims:** Keycloak realm roles (`realm_access.roles`) and Entra ID app roles (`roles`) both map to `admin | manager | member`; the `groups` claim maps to the department.
 
+### Code structure
+
+Both apps are split by feature, with the same dependency rule inside each feature: outer layers depend on inner ones, and the domain depends on nothing.
+
+**Backend (clean modular):** one Nest module per feature. Features with business rules are layered:
+
+```
+backend/src/tasks/
+├── domain/           Task entity, access policy, errors, repository ports (no Nest, no Prisma)
+├── application/      one use case per action: list, get, create, update, delete
+├── infrastructure/   Prisma adapters implementing the ports, row ↔ entity mapping
+├── presentation/     controller, DTOs, domain error → HTTP mapping
+└── tasks.module.ts   binds ports to adapters
+```
+
+`auth` (token verification) and `users` (profile sync) are infrastructure concerns and stay as plain modules. Use cases are tested against an in-memory repository, without a database or mocks.
+
+**Mobile (feature-first Clean Architecture):**
+
+```
+mobile/lib/
+├── core/             config, Failure + Result types, Dio auth interceptor
+└── features/
+    ├── auth/         domain (repository contract, use cases) · data (AppAuth, secure storage) · presentation (cubit, login page)
+    └── tasks/        domain (entities, contract, use cases) · data (remote + Hive data sources, models) · presentation (cubit, pages, widgets)
+```
+
+Errors cross layers as a Dart 3 `sealed class Result` (`Ok` / `Err` with a typed `Failure`), so the cubits handle every case with exhaustive pattern matching.
+
 ## Access rules
 
 | Role | Sees | Can change |
@@ -83,8 +112,8 @@ Point it at another environment with `--dart-define=API_BASE_URL=... --dart-defi
 ## Tests
 
 ```bash
-(cd backend && npm test)    # 31 tests
-(cd mobile && flutter test)  # 23 tests
+(cd backend && npm test)    # 41 tests
+(cd mobile && flutter test)  # 32 tests
 ```
 
 The token verifier is tested with real RS256 signatures from a locally generated key pair, including tokens with the wrong audience, the wrong issuer, an expired `exp`, a foreign signing key, and `alg: none`.

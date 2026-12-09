@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'auth/auth_cubit.dart';
-import 'auth/login_page.dart';
-import 'tasks/tasks_cubit.dart';
-import 'tasks/tasks_page.dart';
-import 'tasks/tasks_repository.dart';
+import 'features/auth/presentation/cubit/auth_cubit.dart';
+import 'features/auth/presentation/pages/login_page.dart';
+import 'features/tasks/presentation/cubit/tasks_cubit.dart';
+import 'features/tasks/presentation/pages/tasks_page.dart';
 
 class TaskOpsApp extends StatelessWidget {
   const TaskOpsApp({super.key});
@@ -21,7 +20,12 @@ class TaskOpsApp extends StatelessWidget {
         builder: (context, state) => switch (state.status) {
           AuthStatus.unknown => const Scaffold(body: Center(child: CircularProgressIndicator())),
           AuthStatus.signedIn => BlocProvider(
-              create: (_) => TasksCubit(context.read<TasksRepository>())..load(),
+              create: (context) => TasksCubit(
+                getProfile: context.read(),
+                getTasks: context.read(),
+                updateTaskStatus: context.read(),
+                createTask: context.read(),
+              )..load(),
               child: const TasksPage(),
             ),
           _ => const LoginPage(),

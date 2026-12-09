@@ -37,6 +37,7 @@ services:
       OIDC_DISCOVERY_URL: http://keycloak:8080/realms/taskops
       OIDC_AUDIENCE: taskops-api
       OIDC_CLIENT_ID: taskops-mobile
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "3000:3000"
     depends_on:

@@ -19,5 +19,6 @@ import { TasksController } from './presentation/tasks.controller.js';
     UpdateTaskUseCase,
     DeleteTaskUseCase,
   ],
+  exports: [ListTasksUseCase, GetTaskUseCase, CreateTaskUseCase, UpdateTaskUseCase],
 })
 export class TasksModule {}

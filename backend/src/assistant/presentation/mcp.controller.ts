@@ -49,9 +49,14 @@ export class McpController {
   }
 
   @Get()
+  @HttpCode(405)
+  getNotAllowed(): never {
+    throw new MethodNotAllowedException('This MCP server is stateless, use POST');
+  }
+
   @Delete()
   @HttpCode(405)
-  notAllowed(): never {
+  deleteNotAllowed(): never {
     throw new MethodNotAllowedException('This MCP server is stateless, use POST');
   }
 }
